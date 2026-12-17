@@ -30,14 +30,14 @@ It never asks for input. All settings come from environment variables or a
   PREP_LEAD_SECONDS=90
 
 Usage:
-  python weather_agent.py              # send now, then run on schedule
-  python weather_agent.py --no-initial # skip the startup send
-  python weather_agent.py --once       # send once and exit
-  python weather_agent.py --preview    # write preview.html, send nothing
+  python app.py              # send now, then run on schedule
+  python app.py --no-initial # skip the startup send
+  python app.py --once       # send once and exit
+  python app.py --preview    # write preview.html, send nothing
 
 Run in the background:
-  Linux/macOS:  nohup python weather_agent.py > /dev/null 2>&1 &
-  Windows:      pythonw weather_agent.py
+  Linux/macOS:  nohup python app.py > /dev/null 2>&1 &
+  Windows:      pythonw app.py
 """
 
 from __future__ import annotations
@@ -170,7 +170,7 @@ def setup_logger(path: str) -> logging.Logger:
         file_handler = logging.FileHandler(path, encoding="utf-8")
         file_handler.setFormatter(fmt)
         logger.addHandler(file_handler)
-        if sys.stdout and sys.stdout.isatty():
+        if sys.stdout:
             console = logging.StreamHandler(sys.stdout)
             console.setFormatter(fmt)
             logger.addHandler(console)
@@ -568,11 +568,11 @@ def main() -> int:
         print("Preview written to preview.html")
         return 0
 
+    if args.once:
+        return 0 if deliver(cfg, logger) else 1
+
     if not args.no_initial:
         deliver(cfg, logger)
-
-    if args.once:
-        return 0
 
     try:
         run_scheduler(cfg, logger)
